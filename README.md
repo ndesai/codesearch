@@ -164,6 +164,44 @@ csindex -full      # rebuild from scratch
 `csweb` and `csindex` can run at the same time: they take turns using a lock
 in the index directory, and `csweb` picks up index changes within a few seconds.
 
+### Running as a service (Linux, systemd)
+
+To keep ND Code Search running in the background and have it start again
+when the machine boots, install it as systemd user services. From a clone:
+
+```sh
+contrib/systemd/install.sh
+```
+
+Run it as yourself, not as root. It builds `csweb`, `csindex` and `csmcp`
+into `~/.local/bin`, creates `~/.config/codesearch/config.yaml` from the
+example if you don't have one, and installs and starts:
+
+- `csweb.service`: the web app (restarted if it exits with an error);
+- `csindex.timer`: runs `csindex` 15 seconds after boot and then every 10
+  minutes (`update_interval` doesn't apply here, since `csweb` runs with
+  `-noindex`).
+
+It also turns on lingering (`loginctl enable-linger`), which makes the
+services start at boot without anyone logging in. If you aren't allowed to
+change that setting, the script prints the `sudo` command to run.
+After you edit the configuration, run
+`systemctl --user restart csweb && systemctl --user start csindex`.
+
+```sh
+systemctl --user status csweb csindex.timer   # state
+journalctl --user -u csweb -u csindex -f       # logs
+systemctl --user start csindex                 # re-index now
+systemctl --user edit csindex.timer            # change the interval
+contrib/systemd/install.sh --uninstall         # stop and remove the services
+```
+
+Use `--no-build` to keep binaries you already installed in `~/.local/bin`. To
+use another config file or index directory, set `CODESEARCH_CONFIG` or
+`CODESEARCH_INDEX_DIR` in `~/.config/codesearch/env`, which both services
+read. The unit files in [`contrib/systemd`](contrib/systemd) describe how to
+install them by hand.
+
 ## Configuration
 
 The configuration is a YAML file; [`codesearch.example.yaml`](codesearch.example.yaml)
