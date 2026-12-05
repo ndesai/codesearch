@@ -1,0 +1,14 @@
+# Updates the ND Code Search index. Started by csindex.timer at boot and
+# then periodically; see csweb.service for installation.
+
+[Unit]
+Description=ND Code Search index update
+Documentation=https://github.com/ndesai/codesearch
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/.config/codesearch/env
+ExecStart=%h/.local/bin/csindex
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes

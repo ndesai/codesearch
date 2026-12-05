@@ -1,0 +1,23 @@
+# Runs csindex.service 15 seconds after boot and every 10 minutes after the
+# previous run finishes. To change the interval:
+#
+#   systemctl --user edit csindex.timer
+#
+# and add
+#
+#   [Timer]
+#   OnUnitInactiveSec=
+#   OnUnitInactiveSec=30min
+
+[Unit]
+Description=Update the ND Code Search index periodically
+Documentation=https://github.com/ndesai/codesearch
+
+[Timer]
+OnStartupSec=15s
+OnUnitInactiveSec=10min
+AccuracySec=5s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

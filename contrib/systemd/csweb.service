@@ -1,0 +1,30 @@
+# ND Code Search web app, as a systemd user service.
+#
+# Install with contrib/systemd/install.sh, or by hand:
+#
+#   cp csweb.service csindex.service csindex.timer ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now csweb.service csindex.timer
+#   loginctl enable-linger "$USER"     # start at boot, without logging in
+#
+# csweb runs with -noindex: csindex.timer keeps the index up to date.
+# Settings come from ~/.config/codesearch/config.yaml. To use another
+# config file or index directory, set CODESEARCH_CONFIG or
+# CODESEARCH_INDEX_DIR in ~/.config/codesearch/env.
+
+[Unit]
+Description=ND Code Search web app
+Documentation=https://github.com/ndesai/codesearch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/codesearch/env
+ExecStart=%h/.local/bin/csweb -noindex
+Restart=on-failure
+RestartSec=10s
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
