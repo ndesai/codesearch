@@ -226,6 +226,7 @@ mark.cur { background: var(--mark-cur); }
 .tree .tw { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); transition: transform .1s; }
 .tree .tw svg { width: 12px; height: 12px; fill: currentColor; }
 .tree .open > .node .tw { transform: rotate(90deg); }
+.tree li:not(.open) > ul { display: none; }
 .tree .ico { width: 16px; height: 16px; flex: none; fill: var(--text-2); }
 .tree .ico.dir { fill: #f9ab00; }
 .tree .rootnode { font-weight: 500; }
